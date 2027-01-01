@@ -159,7 +159,6 @@ public abstract class AS_WorldGenTowerMixin
     @SuppressWarnings("deprecation")
     public void generate(World world, Random random, int ix, int jy, int kz, int towerchoice, boolean underground)
     {
-        AS_WorldGenTower.TowerTypes towerChosen = AS_WorldGenTower.TowerTypes.values()[towerchoice];
         Block towerWallBlockID = AS_WorldGenTowerNew.wallBlockID.get(towerchoice);
         int towerWallMeta = AS_WorldGenTowerNew.wallBlockMetaData.get(towerchoice);
 
@@ -384,7 +383,7 @@ public abstract class AS_WorldGenTowerMixin
                     if (!DungeonTweaksCompat.isLoaded) {
                         tileentitymobspawner.getSpawnerBaseLogic().setEntityId(getConfiguredSpawnerMob(world.rand));
                     } else {
-                        DungeonTweaksCompat.fireDungeonSpawn(tileentitymobspawner, world, random, towerChosen);
+                        DungeonTweaksCompat.fireDungeonSpawn(tileentitymobspawner, world, random, getCompatTowerType(towerchoice));
                     }
                 }
 
@@ -397,7 +396,7 @@ public abstract class AS_WorldGenTowerMixin
                         tileentitymobspawner.getSpawnerBaseLogic().setEntityId(getConfiguredSpawnerMob(world.rand));
                     } else
                     {
-                        DungeonTweaksCompat.fireDungeonSpawn(tileentitymobspawner, world, random, towerChosen);
+                        DungeonTweaksCompat.fireDungeonSpawn(tileentitymobspawner, world, random, getCompatTowerType(towerchoice));
                     }
                 }
             }
@@ -507,6 +506,31 @@ public abstract class AS_WorldGenTowerMixin
         if (floor == 1 && floorIterator == 4)
         {
             this.fillTowerBaseToGroundNew(world, i, j, k, towerWallBlockID, towerWallMeta);
+        }
+    }
+
+    @Unique
+    private static AS_WorldGenTower.TowerTypes getCompatTowerType(int towerchoice)
+    {
+        if (towerchoice < 0 || towerchoice >= AS_WorldGenTowerNew.themeList.size())
+        {
+            return AS_WorldGenTower.TowerTypes.CobbleStone;
+        }
+        switch (AS_WorldGenTowerNew.themeList.get(towerchoice))
+        {
+            case "sand":
+            case "red_sand":
+                return AS_WorldGenTower.TowerTypes.SandStone;
+            case "snow":
+                return AS_WorldGenTower.TowerTypes.Ice;
+            case "water":
+                return AS_WorldGenTower.TowerTypes.CobbleStoneMossy;
+            case "foliage":
+                return AS_WorldGenTower.TowerTypes.Jungle;
+            case "rare":
+                return AS_WorldGenTower.TowerTypes.Netherrack;
+            default:
+                return AS_WorldGenTower.TowerTypes.CobbleStone;
         }
     }
 
